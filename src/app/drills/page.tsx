@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DRILL_LIBRARY } from '@/db/seed-drills';
+import { CATEGORY_ICONS, CrosshairIcon } from '@/components/icons';
 import type { SkillCategory } from '@/types';
 
 const CATEGORIES: { value: SkillCategory | 'all'; label: string }[] = [
@@ -22,14 +22,25 @@ const CATEGORIES: { value: SkillCategory | 'all'; label: string }[] = [
 ];
 
 const CATEGORY_COLORS: Record<SkillCategory, string> = {
-  'draw': 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
-  'accuracy': 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
-  'speed': 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
-  'transitions': 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200',
-  'reloads': 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200',
-  'movement': 'bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200',
-  'multi-skill': 'bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200',
-  'dry-fire': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
+  'draw': 'bg-blue-500/15 text-blue-400 border-blue-500/20',
+  'accuracy': 'bg-green-500/15 text-green-400 border-green-500/20',
+  'speed': 'bg-red-500/15 text-red-400 border-red-500/20',
+  'transitions': 'bg-purple-500/15 text-purple-400 border-purple-500/20',
+  'reloads': 'bg-orange-500/15 text-orange-400 border-orange-500/20',
+  'movement': 'bg-teal-500/15 text-teal-400 border-teal-500/20',
+  'multi-skill': 'bg-pink-500/15 text-pink-400 border-pink-500/20',
+  'dry-fire': 'bg-yellow-500/15 text-yellow-400 border-yellow-500/20',
+};
+
+const CATEGORY_DOT_COLORS: Record<SkillCategory, string> = {
+  'draw': 'bg-blue-400',
+  'accuracy': 'bg-green-400',
+  'speed': 'bg-red-400',
+  'transitions': 'bg-purple-400',
+  'reloads': 'bg-orange-400',
+  'movement': 'bg-teal-400',
+  'multi-skill': 'bg-pink-400',
+  'dry-fire': 'bg-yellow-400',
 };
 
 export default function DrillsPage() {
@@ -48,61 +59,90 @@ export default function DrillsPage() {
 
   return (
     <div className="p-4 space-y-4">
-      <h1 className="text-2xl font-bold tracking-tight">Drill Library</h1>
-
-      <Input
-        placeholder="Search drills..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        className="h-10"
-      />
-
-      <div className="overflow-x-auto -mx-4 px-4">
-        <Tabs value={category} onValueChange={(v) => setCategory(v as SkillCategory | 'all')}>
-          <TabsList className="w-max">
-            {CATEGORIES.map(cat => (
-              <TabsTrigger key={cat.value} value={cat.value} className="text-xs px-2.5">
-                {cat.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+          <CrosshairIcon className="w-5 h-5 text-primary" />
+        </div>
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Drill Library</h1>
+          <p className="text-xs text-muted-foreground">{DRILL_LIBRARY.length} drills for IDPA fundamentals</p>
+        </div>
       </div>
 
-      <p className="text-sm text-muted-foreground">{filtered.length} drill{filtered.length !== 1 ? 's' : ''}</p>
+      <div className="relative">
+        <Input
+          placeholder="Search drills..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="h-10 bg-card/50 border-border/50 pl-10"
+        />
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+      </div>
+
+      {/* Category Pills */}
+      <div className="overflow-x-auto -mx-4 px-4 pb-1">
+        <div className="flex gap-1.5 w-max">
+          {CATEGORIES.map(cat => (
+            <button
+              key={cat.value}
+              onClick={() => setCategory(cat.value)}
+              className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap ${
+                category === cat.value
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-card/50 text-muted-foreground hover:bg-card hover:text-foreground border border-border/50'
+              }`}
+            >
+              {cat.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <p className="text-xs text-muted-foreground">{filtered.length} drill{filtered.length !== 1 ? 's' : ''}</p>
 
       <div className="space-y-2">
-        {filtered.map(drill => (
-          <Link key={drill.id} href={`/drills/${drill.id}`}>
-            <Card className="hover:bg-accent/50 transition-colors mb-2">
-              <CardContent className="p-3">
-                <div className="flex justify-between items-start gap-2">
-                  <div className="min-w-0 flex-1">
-                    <p className="font-medium truncate">{drill.name}</p>
-                    <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{drill.description}</p>
-                    <div className="flex gap-1.5 mt-2 flex-wrap">
-                      <Badge variant="outline" className={`text-[10px] ${CATEGORY_COLORS[drill.category]}`}>
-                        {drill.category}
-                      </Badge>
-                      {drill.roundCount > 0 && (
-                        <Badge variant="outline" className="text-[10px]">{drill.roundCount} rds</Badge>
-                      )}
-                      {drill.isDryFire && (
-                        <Badge variant="outline" className="text-[10px]">Dry Fire</Badge>
-                      )}
+        {filtered.map(drill => {
+          const IconComponent = CATEGORY_ICONS[drill.category];
+          return (
+            <Link key={drill.id} href={`/drills/${drill.id}`}>
+              <Card className="bg-card/50 border-border/50 hover:bg-card/80 hover:border-primary/20 transition-all mb-2">
+                <CardContent className="p-3">
+                  <div className="flex gap-3 items-start">
+                    <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${CATEGORY_COLORS[drill.category]}`}>
+                      {IconComponent && <IconComponent className="w-4 h-4" />}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium truncate">{drill.name}</p>
+                      <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{drill.description}</p>
+                      <div className="flex gap-1.5 mt-2 flex-wrap items-center">
+                        <span className={`w-1.5 h-1.5 rounded-full ${CATEGORY_DOT_COLORS[drill.category]}`} />
+                        <span className="text-[10px] text-muted-foreground capitalize">{drill.category}</span>
+                        {drill.roundCount > 0 && (
+                          <>
+                            <span className="text-muted-foreground/30">|</span>
+                            <span className="text-[10px] text-muted-foreground">{drill.roundCount} rds</span>
+                          </>
+                        )}
+                        {drill.isDryFire && (
+                          <Badge variant="outline" className="text-[10px] h-4 px-1.5 bg-yellow-500/10 text-yellow-400 border-yellow-500/20">Dry Fire</Badge>
+                        )}
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Par</p>
+                      <p className="text-sm font-mono font-semibold text-primary">
+                        {drill.parTimes.beginner > 0 ? `${drill.parTimes.beginner}s` : '\u2014'}
+                      </p>
                     </div>
                   </div>
-                  <div className="text-right shrink-0">
-                    <p className="text-xs text-muted-foreground">Par</p>
-                    <p className="text-sm font-mono font-medium">
-                      {drill.parTimes.beginner > 0 ? `${drill.parTimes.beginner}s` : '—'}
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-        ))}
+                </CardContent>
+              </Card>
+            </Link>
+          );
+        })}
       </div>
     </div>
   );

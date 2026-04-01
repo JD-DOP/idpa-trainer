@@ -4,10 +4,10 @@ import { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { db } from '@/db/database';
 import { getDrillById } from '@/db/seed-drills';
+import { TargetIcon, BulletIcon, TimerIcon, CATEGORY_ICONS } from '@/components/icons';
 import type { PracticeSession, DrillLogEntry } from '@/types';
 
 export default function SessionDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -30,7 +30,8 @@ export default function SessionDetailPage({ params }: { params: Promise<{ id: st
 
   if (!session) {
     return (
-      <div className="p-4 text-center">
+      <div className="p-4 text-center pt-20">
+        <TimerIcon className="w-12 h-12 text-muted-foreground/20 mx-auto mb-4 animate-pulse" />
         <p className="text-muted-foreground">Loading session...</p>
       </div>
     );
@@ -38,87 +39,115 @@ export default function SessionDetailPage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="p-4 space-y-4">
-      <button onClick={() => router.back()} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-        &larr; Back
+      <button onClick={() => router.back()} className="text-xs text-muted-foreground hover:text-primary transition-colors flex items-center gap-1">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-3 h-3">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+        Back
       </button>
 
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">
-          {new Date(session.date).toLocaleDateString('en-US', {
-            weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
-          })}
-        </h1>
-        {session.location && <p className="text-sm text-muted-foreground">{session.location}</p>}
+      {/* Header */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-card via-card/80 to-card/50 border border-border/50 p-5">
+        <TimerIcon className="absolute -right-4 -bottom-4 w-24 h-24 text-primary/5" />
+        <div className="relative">
+          <h1 className="text-xl font-bold tracking-tight">
+            {new Date(session.date).toLocaleDateString('en-US', {
+              weekday: 'long', month: 'long', day: 'numeric'
+            })}
+          </h1>
+          {session.location && (
+            <p className="text-sm text-muted-foreground flex items-center gap-1.5 mt-1">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-3 h-3">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              {session.location}
+            </p>
+          )}
+        </div>
       </div>
 
+      {/* Stats */}
       <div className="grid grid-cols-3 gap-2">
-        <Card>
+        <Card className="bg-card/50 border-border/50">
           <CardContent className="p-3 text-center">
-            <p className="text-lg font-bold">{session.totalRounds}</p>
-            <p className="text-xs text-muted-foreground">Rounds</p>
+            <BulletIcon className="w-4 h-4 text-primary mx-auto mb-1" />
+            <p className="text-lg font-bold tabular-nums">{session.totalRounds}</p>
+            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Rounds</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="bg-card/50 border-border/50">
           <CardContent className="p-3 text-center">
-            <p className="text-lg font-bold">{entries.length}</p>
-            <p className="text-xs text-muted-foreground">Drills</p>
+            <TargetIcon className="w-4 h-4 text-primary mx-auto mb-1" />
+            <p className="text-lg font-bold tabular-nums">{entries.length}</p>
+            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Drills</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="bg-card/50 border-border/50">
           <CardContent className="p-3 text-center">
-            <p className="text-lg font-bold">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 text-primary mx-auto mb-1">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+            <p className="text-lg font-bold tabular-nums">
               {entries.reduce((sum, e) => sum + e.pointsDown, 0)}
             </p>
-            <p className="text-xs text-muted-foreground">Points Down</p>
+            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Pts Down</p>
           </CardContent>
         </Card>
       </div>
 
       {session.notes && (
-        <Card>
+        <Card className="bg-card/50 border-border/50">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm">Session Notes</CardTitle>
+            <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Session Notes</CardTitle>
           </CardHeader>
           <CardContent className="pb-3">
-            <p className="text-sm">{session.notes}</p>
+            <p className="text-sm leading-relaxed">{session.notes}</p>
           </CardContent>
         </Card>
       )}
 
-      <Separator />
+      <Separator className="bg-border/30" />
 
-      <h2 className="text-sm font-semibold text-muted-foreground">Drill Log</h2>
+      <h2 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Drill Log</h2>
       <div className="space-y-2">
         {entries.map(entry => {
           const drill = getDrillById(entry.drillId);
           const overPar = drill && drill.parTimes.beginner > 0 ? entry.time > drill.parTimes.beginner : false;
+          const IconComponent = drill ? CATEGORY_ICONS[drill.category] : null;
           return (
-            <Card key={entry.id}>
+            <Card key={entry.id} className="bg-card/50 border-border/50">
               <CardContent className="p-3">
-                <div className="flex justify-between items-start">
-                  <div>
-                    <p className="text-sm font-medium">{drill?.name || 'Unknown Drill'}</p>
-                    <div className="flex gap-2 mt-1 flex-wrap">
-                      <Badge variant="outline" className="text-[10px]">{drill?.category}</Badge>
-                      {entry.pointsDown > 0 && (
-                        <Badge variant="destructive" className="text-[10px]">{entry.pointsDown} PD</Badge>
-                      )}
-                      {entry.misses > 0 && (
-                        <Badge variant="destructive" className="text-[10px]">{entry.misses} miss</Badge>
-                      )}
+                <div className="flex justify-between items-start gap-2">
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    {IconComponent && (
+                      <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                        <IconComponent className="w-4 h-4 text-primary" />
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium truncate">{drill?.name || 'Unknown Drill'}</p>
+                      <div className="flex gap-1.5 mt-1 flex-wrap">
+                        {entry.pointsDown > 0 && (
+                          <Badge variant="destructive" className="text-[10px] h-4 px-1.5">{entry.pointsDown} PD</Badge>
+                        )}
+                        {entry.misses > 0 && (
+                          <Badge variant="destructive" className="text-[10px] h-4 px-1.5">{entry.misses} miss</Badge>
+                        )}
+                      </div>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <p className={`font-mono font-bold text-lg ${overPar ? 'text-destructive' : 'text-green-600'}`}>
+                  <div className="text-right shrink-0">
+                    <p className={`font-mono font-bold text-lg ${overPar ? 'text-red-400' : 'text-green-400'}`}>
                       {entry.time.toFixed(2)}s
                     </p>
                     {drill && drill.parTimes.beginner > 0 && (
-                      <p className="text-xs text-muted-foreground">par: {drill.parTimes.beginner}s</p>
+                      <p className="text-[10px] text-muted-foreground font-mono">par {drill.parTimes.beginner}s</p>
                     )}
                   </div>
                 </div>
                 {entry.notes && (
-                  <p className="text-xs text-muted-foreground mt-2">{entry.notes}</p>
+                  <p className="text-xs text-muted-foreground mt-2 pl-10">{entry.notes}</p>
                 )}
               </CardContent>
             </Card>
